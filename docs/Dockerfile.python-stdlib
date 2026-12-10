@@ -1,0 +1,8 @@
+# Template for a stdlib-only Python service. Builds and runs with --network none:
+# nothing is downloaded at build time. Copy to the service root as Dockerfile.
+FROM python:3.13-slim
+WORKDIR /srv
+COPY . /srv
+ENV PORT=8080
+EXPOSE 8080
+CMD ["python3", "-m", "app"]

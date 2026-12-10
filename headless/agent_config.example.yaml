@@ -1,0 +1,14 @@
+# Copy to agent_config.yaml (git-ignored) and fill in from the BAND web app:
+# Dashboard > Connect Remote Agent, one agent per seat. Keys are shown once.
+planner:
+  agent_id: "<Planner agent ID>"
+  api_key: "<Planner agent API key>"
+builder:
+  agent_id: "<Builder agent ID>"
+  api_key: "<Builder agent API key>"
+checker:
+  agent_id: "<Checker agent ID>"
+  api_key: "<Checker agent API key>"
+packager:
+  agent_id: "<Packager agent ID>"
+  api_key: "<Packager agent API key>"

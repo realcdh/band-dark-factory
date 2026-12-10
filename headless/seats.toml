@@ -1,0 +1,33 @@
+# One block per seat. Mandates are shared with BAND Desktop (Instructions file).
+# Model IDs below are placeholders until kick-off; `opencode models` lists the real ones.
+# The small-model prize defines "small" at kick-off; keep every seat on the same model family
+# so the run counts for that track.
+
+[seat.planner]
+runtime = "opencode"
+mandate = "mandates/planner.md"
+provider_id = "openrouter"
+model_id = "qwen/qwen3-coder-30b-a3b-instruct"
+directory = "../workspace"
+
+[seat.builder]
+runtime = "opencode"
+mandate = "mandates/builder.md"
+provider_id = "openrouter"
+model_id = "qwen/qwen3-coder-30b-a3b-instruct"
+directory = "../workspace"
+turn_timeout_s = 1200
+
+[seat.checker]
+runtime = "opencode"
+mandate = "mandates/checker.md"
+provider_id = "openrouter"
+model_id = "qwen/qwen3-coder-30b-a3b-instruct"
+directory = "../workspace"
+
+[seat.packager]
+runtime = "opencode"
+mandate = "mandates/packager.md"
+provider_id = "openrouter"
+model_id = "qwen/qwen3-coder-30b-a3b-instruct"
+directory = "../workspace"

@@ -1,0 +1,16 @@
+{"ts": "2026-12-10T12:55:39+0900", "stage": "1", "role": "primary", "for_stage": "1", "commit": "9e1b1098a3d1", "cmd": "python3 -m pytest -q tests/test_stage1.py", "exit": 1, "seconds": 0.84}
+{"ts": "2026-12-10T12:55:44+0900", "stage": "1", "role": "primary", "for_stage": "1", "commit": "783b223226b5", "cmd": "python3 -m pytest -q tests/test_stage1.py", "exit": 0, "seconds": 0.83}
+{"ts": "2026-12-10T12:56:07+0900", "stage": "1", "role": "primary", "for_stage": "1", "commit": "783b223226b5", "cmd": "python3 -m pytest -q tests/test_stage1.py", "exit": 0, "seconds": 0.82}
+{"ts": "2026-12-10T12:58:25+0900", "stage": "2", "role": "primary", "for_stage": "2", "commit": "783b223226b5", "cmd": "python3 -m pytest -q tests/test_stage2.py", "exit": 1, "seconds": 2.34}
+{"ts": "2026-12-10T12:58:25+0900", "stage": "1", "role": "regression", "for_stage": "2", "commit": "783b223226b5", "cmd": "python3 -m pytest -q tests/test_stage1.py", "exit": 0, "seconds": 1.99}
+{"ts": "2026-12-10T12:58:35+0900", "stage": "2", "role": "primary", "for_stage": "2", "commit": "724104a91b18", "cmd": "python3 -m pytest -q tests/test_stage2.py", "exit": 0, "seconds": 1.64}
+{"ts": "2026-12-10T12:58:35+0900", "stage": "1", "role": "regression", "for_stage": "2", "commit": "724104a91b18", "cmd": "python3 -m pytest -q tests/test_stage1.py", "exit": 0, "seconds": 1.61}
+{"ts": "2026-12-10T12:59:18+0900", "stage": "2", "role": "primary", "for_stage": "2", "commit": "724104a91b18", "cmd": "python3 -m pytest -q tests/test_stage2.py", "exit": 0, "seconds": 1.27}
+{"ts": "2026-12-10T12:59:18+0900", "stage": "1", "role": "regression", "for_stage": "2", "commit": "724104a91b18", "cmd": "python3 -m pytest -q tests/test_stage1.py", "exit": 0, "seconds": 1.89}
+{"ts": "2026-12-10T13:03:22+0900", "stage": "3", "role": "primary", "for_stage": "3", "commit": "370e22f62c8c", "cmd": "python3 -m pytest -q tests/test_stage3.py", "exit": 0, "seconds": 1.41}
+{"ts": "2026-12-10T13:03:22+0900", "stage": "1", "role": "regression", "for_stage": "3", "commit": "370e22f62c8c", "cmd": "python3 -m pytest -q tests/test_stage1.py", "exit": 0, "seconds": 1.66}
+{"ts": "2026-12-10T13:03:22+0900", "stage": "2", "role": "regression", "for_stage": "3", "commit": "370e22f62c8c", "cmd": "python3 -m pytest -q tests/test_stage2.py", "exit": 0, "seconds": 1.97}
+{"ts": "2026-12-10T13:07:38+0900", "stage": "4", "role": "primary", "for_stage": "4", "commit": "c1efb571844e", "cmd": "python3 -m pytest -q tests/test_stage4.py", "exit": 0, "seconds": 1.47}
+{"ts": "2026-12-10T13:07:38+0900", "stage": "1", "role": "regression", "for_stage": "4", "commit": "c1efb571844e", "cmd": "python3 -m pytest -q tests/test_stage1.py", "exit": 0, "seconds": 1.58}
+{"ts": "2026-12-10T13:07:38+0900", "stage": "2", "role": "regression", "for_stage": "4", "commit": "c1efb571844e", "cmd": "python3 -m pytest -q tests/test_stage2.py", "exit": 0, "seconds": 2.37}
+{"ts": "2026-12-10T13:07:38+0900", "stage": "3", "role": "regression", "for_stage": "4", "commit": "c1efb571844e", "cmd": "python3 -m pytest -q tests/test_stage3.py", "exit": 0, "seconds": 1.83}

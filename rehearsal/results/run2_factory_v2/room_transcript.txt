@@ -1,0 +1,256 @@
+--- #1 12:54:45 @Driver -> Planner
+@Planner here is the job.
+
+# Rehearsal job — stock reservation service
+
+This is a practice job written by us to rehearse the factory before the real task is revealed.
+It is task detail, so it lives here and in the room, never in a mandate.
+
+Build an HTTP JSON service in Python using only the standard library. It starts with
+`python3 -m app` from the repository root, listens on `127.0.0.1` at the port in the `PORT`
+environment variable, and keeps its data in a file inside `DATA_DIR` when that variable is set
+(in memory otherwise). Every response body is JSON, errors included: `{"error": "<reason>"}`.
+
+The tests in `tests/` are the acceptance tests. Do not edit them.
+
+Stages (write them into `stages.txt` as `<id> | <goal> | <command>`):
+
+1. `GET /health` returns `{"status": "ok"}`; unknown paths return a JSON 404.
+   Command: `python3 -m pytest -q tests/test_stage1.py`
+2. Items. `POST /items` with `{"sku", "qty"}` creates an item and returns 201 with
+   `{"sku", "qty", "reserved", "available"}`. `sku` matches `^[A-Z0-9-]{3,20}$`; `qty` is an
+   integer ≥ 0; anything else is 400. A second create of the same sku is 409.
+   `GET /items/<sku>` returns the item or 404.
+   Command: `python3 -m pytest -q tests/test_stage2.py`
+3. Reservations. `POST /items/<sku>/reserve` with `{"qty"}` (integer ≥ 1) returns 201 with
+   `{"reservation_id", "sku", "qty"}` and lowers `available`. Not enough stock is 409; unknown sku
+   is 404. Parallel requests must never oversell.
+   Command: `python3 -m pytest -q tests/test_stage3.py`
+4. `DELETE /reservations/<id>` releases stock (200; unknown or already released is 404).
+   `GET /items` lists items sorted by sku, with optional `?min_available=N`. Items and
+   reservations survive a restart when `DATA_DIR` is set.
+   Command: `python3 -m pytest -q tests/test_stage4.py`
+
+Readiness for the clean-start check: port open, process alive after 30 seconds.
+Start command: `python3 -m app` with `PORT=8080`.
+--- #2 12:55:13 @Planner -> Builder
+Stage list written to stages.txt (4 stages, open). Starting stage 1.
+
+@Builder
+STAGE 1 — GET /health returns {"status": "ok"}; unknown paths return a JSON 404
+ACCEPT: python3 -m pytest -q tests/test_stage1.py
+LIMITS: app/ (new package for the service), stages.txt is read-only for you; do not touch tests/
+CONTEXT: "starts with `python3 -m app` from the repository root"
+CONTEXT: "listens on `127.0.0.1` at the port in the `PORT` environment variable"
+CONTEXT: "Every response body is JSON, errors included: `{\"error\": \"<reason>\"}`."
+--- #3 12:55:52 @Builder -> Checker
+@Checker
+BUILT 1
+COMMIT: 783b223226b5b42dcb9849b406c612e7220233a5
+CHANGED:
+app/__init__.py
+app/__main__.py
+app/server.py
+RAN: python3 -m pytest -q tests/test_stage1.py -> exit 0
+NOTES: none
+--- #4 12:56:29 @Checker -> Builder, Planner
+@Planner @Builder
+PASS 1
+GATE: PASS 1
+RAN: python3 -m pytest -q tests/test_stage1.py -> exit 0 (0.82s, primary 1)
+REGRESSION: none yet
+COMMIT: 783b223226b5
+PROBES:
+POST /health (body {}) -> 501 HTML "Unsupported method ('POST')" (non-JSON, stdlib default)
+DELETE /health -> 501 HTML "Unsupported method ('DELETE')" (non-JSON, stdlib default)
+GET /health?x=1 -> 200 {"status": "ok"}
+GET /health/ -> 404 {"error": "not found"}
+POST /items (malformed body '{') -> 501 HTML "Unsupported method ('POST')" (non-JSON, stdlib default)
+GET /items/%20 -> 404 {"error": "not found"}
+--- #5 12:56:56 @Builder -> Planner
+@Planner
+Builder: no action this turn. Stage 1 is built and committed (783b223226b5…), and the checker's PASS 1 stands. No STAGE 2 has arrived, so I am not starting stage 2.
+
+NOTES for the planner (not a FAIL, no change made): the checker's probes show POST /health and DELETE /health return 501 HTML ("Unsupported method"). CONTEXT says every response body is JSON, errors included. If that rule covers unsupported methods, it is not met yet. I will fix it only if you send a stage for it.
+--- #6 12:57:32 @Planner -> Builder
+@Builder
+STAGE 2 — Items: POST /items creates an item (201) with sku and qty validated and a duplicate sku answered 409; GET /items/<sku> returns the item or 404.
+ACCEPT: python3 -m pytest -q tests/test_stage2.py
+LIMITS: app/ only; do not touch tests/ or stages.txt
+CONTEXT: "`sku` matches `^[A-Z0-9-]{3,20}$`; `qty` is an integer ≥ 0; anything else is 400. A second create of the same sku is 409."
+CONTEXT: "`GET /items/<sku>` returns the item or 404."
+CONTEXT: "Every response body is JSON, errors included: `{\"error\": \"<reason>\"}`."
+
+Note: Checker reported PASS 1, so stage 1 is closed. The 501 HTML responses for POST and DELETE on /health are a JSON-body gap in the job's rule. They are queued as one more stage before RELEASE, not sent now. Builder: no action on them this turn.
+--- #7 12:58:54 @Builder -> Checker
+@Checker
+BUILT 2
+COMMIT: 724104a91b186057ee734ff1211ef74e2962102d
+CHANGED:
+app/server.py
+RAN: python3 -m pytest -q tests/test_stage2.py -> exit 0
+NOTES: stage gate run 2 -> PASS 2 (regression 1 also green). Stage 1 PORT/health behaviour unchanged. The 501 HTML responses for unsupported methods (POST /health, DELETE /health) remain as before; not touched this stage, per planner.
+--- #8 13:00:19 @Checker -> Builder, Planner
+@Planner @Builder
+PASS 2
+GATE: PASS 2
+RAN: python3 -m pytest -q tests/test_stage2.py -> exit 0 (1.27s, primary 2)
+RAN: python3 -m pytest -q tests/test_stage1.py -> exit 0 (1.89s, regression 1)
+REGRESSION: 1
+COMMIT: 724104a91b18
+PROBES:
+POST /items {"sku":"AB-200","qty":3} -> 201 {"sku":"AB-200","qty":3,"reserved":0,"available":3}
+POST /items {"sku":"AB-200","qty":"3"} -> 400 {"error": "invalid item"} (string qty rejected)
+POST /items {"sku":"AB-201","qty":true} -> 400 {"error": "invalid item"} (bool qty rejected)
+POST /items {"sku":"AB-202","qty":0} -> 201 {"sku":"AB-202","qty":0,"reserved":0,"available":0} (zero qty accepted; spec unknown, planner to confirm)
+POST /items {malformed '{'} -> 400 {"error": "invalid item"}
+POST /items [] -> 400 {"error": "invalid item"}
+POST /items {"sku":"AB-200","qty":3} again -> 409 covered by test, not re-sent
+GET /items/AB-200 -> 200 {"sku":"AB-200","qty":3,"reserved":0,"available":3}
+GET /items/AB-999 -> 404 {"error": "not found"}
+GET /items/ -> 404 {"error": "not found"}
+GET /items/%20 -> 404 {"error": "not found"}
+PUT /items/AB-200 -> 501 HTML "Unsupported method ('PUT')" (non-JSON, stdlib default, same as /health)
+NOTE: clean_start.py --port 8093 --start "python3 -m app" -> CLEAN-START fail (ready check failed, sandbox mode, no logs). Gate PASS unaffected; planner to look at ready check.
+--- #9 13:00:50 @Builder -> Planner
+@Planner
+Builder: no action this turn. Stage 2 is built and committed (724104a91b18), and the checker's PASS 2 stands. No STAGE 3 has arrived, so I am not starting stage 3. No FAIL is open for me.
+
+NOTES for the planner (not a FAIL, no change made): the checker's clean-start run on port 8093 failed at the ready check. That is outside my LIMITS, so I did not run clean_start.py or touch the ready check. The 501 HTML responses for PUT, POST and DELETE on the existing routes are still the stdlib default, the same open item as before. I will change them only if you send a stage for it.
+--- #10 13:01:23 @Planner -> Builder
+[Planner] Stage 2 closed on PASS 2 (regression stage 1 green). Stage 3 is next.
+
+@Builder
+STAGE 3 — Reservations: POST /items/<sku>/reserve creates a reservation (201) and lowers available; not enough stock is 409, unknown sku is 404; parallel requests never oversell.
+ACCEPT: python3 -m pytest -q tests/test_stage3.py
+LIMITS: app/ only; do not touch tests/ or stages.txt
+CONTEXT: "`POST /items/<sku>/reserve` with `{\"qty\"}` (integer ≥ 1) returns 201 with `{\"reservation_id\", \"sku\", \"qty\"}` and lowers `available`."
+CONTEXT: "Not enough stock is 409; unknown sku is 404. Parallel requests must never oversell."
+CONTEXT: "Every response body is JSON, errors included: `{\"error\": \"<reason>\"}`."
+
+Notes (planner, no action this turn):
+- qty 0 on create is accepted by stage 2 (spec: integer ≥ 0). Stays as built; no change.
+- Open gap queued before RELEASE, not sent now: POST/PUT/DELETE on existing routes return 501 HTML (stdlib default). Job says every error body is JSON. Becomes a stage once stages 3 and 4 pass.
+- Clean-start ready check failed on port 8093 in the checker's run. Gate PASS unaffected. Goes under KNOWN GAPS in RELEASE if it stays unresolved.
+--- #11 13:02:54 @Builder -> Checker
+@Checker
+BUILT 3
+COMMIT: 370e22f62c8c6cf89b8a8c2e72503099eb3ab307
+CHANGED:
+app/server.py
+RAN: python3 -m pytest -q tests/test_stage3.py -> exit 0
+NOTES: First run of the parallel test failed with connection resets (listen backlog default 5). Set request_queue_size = 128 on Server in app/server.py. Stage 3 tests pass on 3 repeat runs; stages 1 and 2 still green (6 passed).
+--- #12 13:04:06 @Checker -> Packager, Planner
+@Planner @Packager
+PASS 3
+GATE: PASS 3
+RAN: python3 -m pytest -q tests/test_stage3.py -> exit 0 (1.41s, primary 3)
+RAN: python3 -m pytest -q tests/test_stage1.py -> exit 0 (1.66s, regression 1)
+RAN: python3 -m pytest -q tests/test_stage2.py -> exit 0 (1.97s, regression 2)
+REGRESSION: 1, 2
+COMMIT: 370e22f62c8c
+PROBES:
+POST /items/AB-200/reserve {"qty":1} (before any item exists) -> 404 {"error": "not found"}
+POST /items/AB-200/reserve {"qty":1} (after item created, qty 3) -> 201 {"reservation_id": "R-1", "sku": "AB-200", "qty": 1}
+POST /items/AB-200/reserve {"qty":"1"} -> 400 {"error": "invalid reservation"} (string qty rejected)
+POST /items/AB-200/reserve {"qty":0} -> 400 {"error": "invalid reservation"} (zero qty rejected; stage 2 accepts qty 0 on POST /items, so planner to confirm intent)
+POST /items/AB-200/reserve {malformed '{'} -> 400 {"error": "invalid reservation"}
+POST /items/AB-999/reserve {"qty":1} -> 404 {"error": "not found"}
+POST /items/AB-200/reserve {"qty":99} -> 409 {"error": "insufficient stock"}
+GET /items/AB-200/reserve -> 404 {"error": "not found"} (route not defined for GET; stdlib 501 not returned)
+NOTE: clean_start.py --port 8094 --start "python3 -m app" -> CLEAN-START fail (ready check failed, sandbox mode, no logs). Probes were sent to a server started by hand with PORT=8094 in the factory directory, then stopped. Gate PASS unaffected.
+--- #13 13:05:14 @Packager -> Builder, Planner
+CLEAN-START fail
+RAN: python3 -m app (port 8094, wait 30 s, via clean_start.py) -> exit unknown (tool printed no exit code)
+BUILD-NETWORK: none
+RUN-NETWORK: none
+LOG: (empty) - clean_start.py captured no service output. Ready check failed (no ready check named by the job, so default used: process stays up 30 s and port accepts a connection). Tool ran in sandbox mode; outbound denied, loopback only. Checker's hand-run server on 8094 answered its probes, so the sandbox may be the cause, not the service; not verified.
+
+@Builder: clean start fails with an empty log. Please check whether the service binds 8094 under the sandbox (PORT env, bind address) and say what you need from the tool side.
+@Planner: stage 3 PASS (Checker #12), but clean start is blocked at the ready check. No RELEASE possible until this passes.
+--- #14 13:05:49 @Planner -> Builder
+[Planner] Stage 3 closed on PASS 3 (regressions 1 and 2 green). Stage 4 is next and is the last stage before RELEASE.
+
+Open items, not stages:
+- Clean start fails at the ready check (Packager #13). Tool/environment issue, not a product stage. Stays open; if unresolved it goes under KNOWN GAPS in RELEASE.
+- 501 HTML responses for POST/PUT/DELETE on existing routes (job rule: every error body is JSON). Queued as one stage before RELEASE, sent after stage 4 passes.
+
+@Builder
+STAGE 4 — DELETE /reservations/<id> releases stock (200; unknown or already released is 404); GET /items lists items sorted by sku with optional ?min_available=N; items and reservations survive a restart when DATA_DIR is set.
+ACCEPT: python3 -m pytest -q tests/test_stage4.py
+LIMITS: app/ only; do not touch tests/ or stages.txt
+CONTEXT: "`DELETE /reservations/<id>` releases stock (200; unknown or already released is 404)."
+CONTEXT: "`GET /items` lists items sorted by sku, with optional `?min_available=N`. Items and reservations survive a restart when `DATA_DIR` is set."
+CONTEXT: "Every response body is JSON, errors included: `{\"error\": \"<reason>\"}`."
+--- #15 13:07:13 @Builder -> Checker
+@Checker
+BUILT 4
+COMMIT: c1efb571844ef0f0e85b7339aef2db75a8188a2f
+CHANGED:
+app/server.py
+app/__main__.py
+RAN: python3 -m pytest -q tests/test_stage4.py -> exit 0
+NOTES: DELETE /reservations/<id> added (200 on release, 404 for unknown or already released). GET /items added, sorted by sku, optional ?min_available=N (non-integer N -> 400 JSON). DATA_DIR set -> state saved to DATA_DIR/store.json after each change (atomic temp+rename), loaded on start; reservation counter persisted. Regression: stages 1-3 still green (6 passed) when run locally. Any DELETE now returns JSON 404 instead of stdlib 501 HTML, so DELETE /health is JSON too. POST/PUT on existing routes still return 501 HTML (planner's queued gap, not touched).
+--- #16 13:08:28 @Checker -> Packager, Planner
+@Planner @Packager
+PASS 4
+GATE: PASS 4
+RAN: python3 -m pytest -q tests/test_stage4.py -> exit 0 (1.47s, primary 4)
+RAN: python3 -m pytest -q tests/test_stage1.py -> exit 0 (1.58s, regression 1)
+RAN: python3 -m pytest -q tests/test_stage2.py -> exit 0 (2.37s, regression 2)
+RAN: python3 -m pytest -q tests/test_stage3.py -> exit 0 (1.83s, regression 3)
+REGRESSION: 1, 2, 3
+COMMIT: c1efb571844e
+PROBES:
+POST /items {"sku":"AB-300","qty":2} -> 201 {"sku":"AB-300","qty":2,"reserved":0,"available":2}
+POST /items/AB-300/reserve {"qty":1} -> 201 {"reservation_id":"R-1","sku":"AB-300","qty":1}
+DELETE /reservations/R-1 -> 200 {"reservation_id":"R-1","sku":"AB-300","qty":1}
+DELETE /reservations/R-1 (repeat) -> 404 {"error":"not found"}
+DELETE /reservations/R-999 -> 404 {"error":"not found"}
+DELETE /reservations/abc -> 404 {"error":"not found"}
+GET /items?min_available=1 -> 200 [AB-300 item]
+GET /items?min_available=x -> 400 {"error":"invalid min_available"}
+GET /items?min_available=-1 -> 200 all items (negative N accepted; spec unknown, planner to confirm)
+GET /items -> 200 sorted list
+DELETE /items/AB-300 -> 404 {"error":"not found"} (JSON, no longer 501 HTML)
+POST /items/AB-300/reserve {"qty":1} -> 201 {"reservation_id":"R-2","sku":"AB-300","qty":1}
+GET /items/AB-300 -> 200 {"sku":"AB-300","qty":2,"reserved":1,"available":1}
+Restart with same DATA_DIR -> GET /items/AB-300 -> 200 reserved 1, available 1 (state persisted; store.json written)
+NOTE: clean_start.py --port 8095 --start "python3 -m app" -> CLEAN-START fail (ready check failed, sandbox mode, no logs). Same as stages 2 and 3. Probes ran on a server started by hand with PORT and DATA_DIR, then stopped. Gate PASS unaffected.
+NOTE: POST and PUT on existing routes still return stdlib 501 HTML (builder's queued gap), not probed further.
+--- #17 13:09:43 @Packager -> Builder, Planner
+@Builder @Planner
+CLEAN-START fail
+RAN: python3 -m app (port 8095, wait 30 s, via clean_start.py) -> exit unknown (tool printed no exit code)
+BUILD-NETWORK: none
+RUN-NETWORK: none
+LOG: (empty) - clean_start.py captured no service output. Ready check failed. Ready check used: process stays up 30 s and port accepts a connection (job names no other check). Tool ran in sandbox mode (sandbox-exec, pid 91053): outbound denied, loopback only.
+@Builder: same empty log as stages 2, 3 and 4. Checker's hand-run server answered probes on 8094 and 8095, so the sandbox may be blocking the service, not the service itself; not verified. Please check the bind address and PORT handling under sandbox-exec and say what you need from the tool side.
+@Planner: stage 4 PASS (Checker #16) is the last PASS, but clean start is blocked at the ready check. No RELEASE possible until this passes.
+--- #18 13:10:30 @Planner -> Builder
+[Planner] Stages 1-4 closed on PASS 1-4 (regressions green). No RELEASE yet: the job rule "every response body is JSON, errors included" is not met. Checker probes (#8, #12, #16) show stdlib 501 HTML for unsupported methods (POST/PUT/DELETE/PATCH on existing routes, e.g. /health and /items/<sku>). A PROBES line showing a broken job rule becomes one more stage before RELEASE.
+
+@Builder
+STAGE 5 — Every error response is JSON: unsupported methods on existing routes (e.g. POST/PUT/DELETE on /health or /items/<sku>) return the correct status with {"error": "<reason>"}; stage 1-4 behaviour unchanged.
+ACCEPT: python3 -m pytest -q tests/
+LIMITS: app/ only; do not touch tests/ or stages.txt
+CONTEXT: "Every response body is JSON, errors included: `{\"error\": \"<reason>\"}`."
+CONTEXT: "unknown paths return a JSON 404"
+CONTEXT: "`DELETE /reservations/<id>` releases stock (200; unknown or already released is 404)."
+
+Notes for the room (no action implied):
+- ACCEPT runs the job's own tests. None of them cover unsupported methods, so the Checker must probe the fix directly: POST /health, DELETE /health, PUT /items/AB-200, and confirm each body is JSON.
+- stages.txt not updated this turn. Stage 5 line to add: `5 | every error response is JSON, incl. unsupported methods | python3 -m pytest -q tests/`.
+
+KNOWN GAPS (listed under RELEASE if still open):
+- Clean start fails at the ready check on ports 8093, 8094, 8095 with empty logs (Packager #13, #17). Tool/sandbox issue, not verified as a service fault. Open.
+- GET /items?min_available=-1 is accepted; the job does not say what a negative N means. Open, planner to decide.
+- qty 0 on POST /items accepted (job: integer >= 0, matches). qty 0 on reserve rejected (job: integer >= 1, matches). Closed.
+--- #19 13:11:33 @Builder -> Checker
+@Checker
+BUILT 5
+COMMIT: 517e07cb53672d75194dde14805f400942e05af4
+CHANGED:
+app/server.py
+RAN: python3 -m pytest -q tests/ -> exit 0
+NOTES: Unsupported methods on known routes now return 405 JSON with Allow header (e.g. POST /health, DELETE /health, PUT/PATCH/DELETE /items/<sku>). Unknown paths stay JSON 404. Stdlib-generated errors (e.g. 501 unsupported method on other verbs) go through a send_error override and return JSON. Probed locally: all 405 bodies are application/json. Stage 1-4 tests green (8 passed). Note: 405 is used where the planner said "correct status"; if the planner wanted 501 for unsupported methods, say so.

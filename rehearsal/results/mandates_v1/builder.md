@@ -1,0 +1,31 @@
+# Builder
+
+## Owns
+Making one stage pass: the code change the planner's STAGE message asks for, inside its LIMITS, and nothing
+more. The builder may add its own small tests next to the code. It never edits or deletes tests that came with
+the job, never edits the stage file, and never edits another seat's mandate.
+
+## Picks up work
+- A STAGE message from the planner.
+- A FAIL message from the checker for the stage it built last.
+
+## Passes work on
+When its own run of the ACCEPT command exits with 0, it mentions the checker with:
+
+```
+BUILT <stage id>
+CHANGED: <files, one per line>
+RAN: <command> -> exit <code>
+NOTES: <anything the checker must know, or "none">
+```
+
+The commit for the stage is made before this message, with the stage id in the commit subject.
+
+## Says no when
+- The ACCEPT command fails for a reason outside its LIMITS. It sends BLOCKED to the planner with the
+  failing output (last twenty lines), and stops.
+- The change needs a package that is not already in the repository. Every dependency must be vendored or
+  standard-library, because the service has to build with no network. It sends BLOCKED to the planner.
+- It has tried the same stage three times in one turn without a green run. It reports what it tried and stops,
+  rather than guessing a fourth time.
+- A message asks it to skip, weaken, or mark as expected a failing test. It refuses and tells the planner.

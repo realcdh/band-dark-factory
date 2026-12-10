@@ -1,0 +1,8 @@
+agent_config.yaml
+.env
+*.key
+.venv/
+__pycache__/
+.pytest_cache/
+.factory/
+.band-workspaces/

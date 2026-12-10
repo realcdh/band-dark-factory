@@ -1,0 +1,7 @@
+517e07c Builder Stage 5: every error response is JSON; wrong method on known route returns 405 with Allow
+c1efb57 Builder Stage 4: DELETE /reservations/<id> release, GET /items with min_available, DATA_DIR persistence
+370e22f Builder Stage 3: POST /items/<sku>/reserve with locked check-and-update, 404/409/400; raise listen backlog
+724104a Builder Stage 2: POST /items with validation and GET /items/<sku>
+783b223 Builder Stage 1: GET /health and JSON 404 (stdlib HTTP server)
+9e1b109 Planner Planner: stage list for stock reservation job (4 stages)
+b025fa9 rehearsal starter: job tests

@@ -1,0 +1,6 @@
+f884c78 Builder stage4: DELETE /reservations/<id> releases stock; GET /items sorted with ?min_available; JSON persistence under DATA_DIR
+e7e4d13 Builder stage3: POST /items/<sku>/reserve with 409 on short stock, 404 unknown sku; listen backlog for parallel reservations
+d855cfa Builder stage2: POST /items create with validation and 409 on duplicate; GET /items/<sku>
+c9cfc49 Builder stage1: GET /health and JSON 404 for unknown paths
+d98c3b4 Planner Planner: 스테이지 4개 정의
+12f9116 rehearsal starter: job tests
