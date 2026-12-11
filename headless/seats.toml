@@ -1,20 +1,20 @@
 # One block per seat. Mandates are shared with BAND Desktop (Instructions file).
 # Model IDs below are placeholders until kick-off; `opencode models` lists the real ones.
-# The small-model prize defines "small" at kick-off; keep every seat on the same model family
-# so the run counts for that track.
+# Every seat runs the same open-weight coding model. Default: Qwen3-Coder (480B-A35B) on OpenRouter.
+# Cheaper fallback in the same family: qwen/qwen3-coder-30b-a3b-instruct.
 
 [seat.planner]
 runtime = "opencode"
 mandate = "mandates/planner.md"
 provider_id = "openrouter"
-model_id = "qwen/qwen3-coder-30b-a3b-instruct"
+model_id = "qwen/qwen3-coder"
 directory = "../workspace"
 
 [seat.builder]
 runtime = "opencode"
 mandate = "mandates/builder.md"
 provider_id = "openrouter"
-model_id = "qwen/qwen3-coder-30b-a3b-instruct"
+model_id = "qwen/qwen3-coder"
 directory = "../workspace"
 turn_timeout_s = 1200
 
@@ -22,12 +22,12 @@ turn_timeout_s = 1200
 runtime = "opencode"
 mandate = "mandates/checker.md"
 provider_id = "openrouter"
-model_id = "qwen/qwen3-coder-30b-a3b-instruct"
+model_id = "qwen/qwen3-coder"
 directory = "../workspace"
 
 [seat.packager]
 runtime = "opencode"
 mandate = "mandates/packager.md"
 provider_id = "openrouter"
-model_id = "qwen/qwen3-coder-30b-a3b-instruct"
+model_id = "qwen/qwen3-coder"
 directory = "../workspace"

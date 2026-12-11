@@ -1,4 +1,4 @@
-# Rehearsal results (before kick-off, 10 December 2026)
+# Rehearsal results (before kick-off, 10–12 December 2026)
 
 The real task is secret until about two days before kick-off, so we rehearsed on a job we wrote
 ourselves (`job.md`): a four-stage HTTP service with visible stage tests (`starter/tests/`) and
@@ -24,12 +24,21 @@ eight held-out checks (`judge_tests/test_judge.py`) that no seat ever saw.
 | Single agent | none | 1 | 45 s | 4 / 4 | 8 / 8 | ok | done |
 | Factory run 1 | v1 | 17 | 548 s | 4 / 4 | 7 / 8 | ok | RELEASE posted, DONE not reached (stopped) |
 | Factory run 2 | v2 | 18 | 827 s | 4 / 4 (+ stage 5 built) | 8 / 8 | ok when PORT is set; the packager's call left it unset | stuck before RELEASE (stopped) |
+| Factory run 3 | v3 | 22 | 885 s | 4 / 4 (split into 5 stages) | 8 / 8 | ok at every PASS and at RELEASE | DONE posted, nobody touched the run |
 
-Seat time is the sum of the seat turns' wall time. Run 1's failed held-out check was a non-JSON
+Seat time is the sum of the seat turns' wall time. Run 3 (12 December) used a fresh workspace and
+the same job; one planner turn took 162 s because the rehearsal seat spent time on tools a BAND
+seat does not have, so 885 s is an upper bound for that run. Run 1's failed held-out check was a non-JSON
 501 for an unsupported method. In run 2 the checker's PROBES line found the same gap at stage 1,
 the planner turned it into stage 5, and the held-out check passed.
 
 ## What this says
+
+- Run 3 is the protocol result we wanted from the v3 fixes: STAGE → BUILT → PASS → CLEAN-START
+  for every stage, RELEASE from the planner, DONE from the packager, with no stalls. The silence
+  rule held (no acknowledgement-only messages), and the packager's start check passed at every
+  PASS once the tool exported PORT. The planner split the job's last stage into two smaller ones on
+  its own (stages 4 and 5 run the two halves of the stage-4 test file).
 
 - On a task this size, with visible tests and a capable model, the factory did not beat a single
   agent on stages passed; it cost 12–18 times the seat time. The factory's value has to come from
@@ -47,15 +56,16 @@ the planner turned it into stage 5, and the held-out check passed.
 | 6 | 1 | Run 1 passed a non-JSON 501 the tests never touched | Checker PROBES; planner turns a broken probe into a stage (v2) |
 | 7 | 2 | Builder posted "no action" notes, costing two extra turns | Silence rule: no reply when no action is needed (v3) |
 | 8 | 2 | Checker and packager called the clean-start tool without PORT, so the ready check failed three times and blocked RELEASE | Tool always exports PORT=<port> (v3); checker never runs the start check (v3) |
+| 9 | 3 | A builder stopped its probe server with a stop-by-name command that could have hit another seat's server | Builder and checker stop only the process ids they started (v3.1) |
 
 ## Not yet measured
 
-- v3 mandates in a full run.
+- v3.1 mandates (one line added after run 3) in a full run.
 - Open-weight small models (the prize track): needs a provider key or a local model server.
 - A real BAND room: needs a BAND account; the SDK seat runner (`headless/seats.py`) and the
   mandates are ready for it.
 - Docker mode of `clean_start.py`: Docker is not installed on the rehearsal machine; the sandbox
   mode (macOS `sandbox-exec`, outbound denied) was used instead.
 
-Raw records: `results/run1_*`, `results/run2_factory_v2/` (room transcript, room JSON, stage
-ledger, git log) and the mandate versions in `results/mandates_v1/`, `results/mandates_v2/`.
+Raw records: `results/run1_*`, `results/run2_factory_v2/`, `results/run3_factory_v3/` (room transcript, room JSON, stage
+ledger, git log) and the mandate versions in `results/mandates_v1/`, `results/mandates_v2/`, `results/mandates_v3/`.

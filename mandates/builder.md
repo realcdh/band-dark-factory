@@ -5,6 +5,9 @@ Making one stage pass: the code change the planner's STAGE message asks for, ins
 more. The builder may add its own small tests next to the code. It never edits or deletes tests that came with
 the job, never edits the stage file, and never edits another seat's mandate.
 
+Any process it starts for its own runs it stops by that process's id before its turn ends. It never stops
+processes by name, because other seats may be running theirs on the same machine.
+
 ## Picks up work
 - A STAGE message from the planner. It starts a stage only on that message, never on a hint from another seat.
 - A FAIL message from the checker for the stage it built last.

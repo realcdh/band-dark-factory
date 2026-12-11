@@ -1,0 +1,9 @@
+9297d26 Builder STAGE 5: GET /items sorted by sku with ?min_available; DATA_DIR persists items and reservations
+7dcf3db Builder STAGE 4: DELETE /reservations/<id> releases stock (200; unknown or released 404)
+a8edfb5 Planner Planner: split stage 4 into cancel (4) and listing+persistence (5)
+609c697 Builder STAGE 3: raise listen backlog and daemon threads so parallel reservations are not reset
+3e4cf33 Builder STAGE 3: POST /items/<sku>/reserve (201, 400 bad qty, 404 unknown sku, 409 insufficient) under one lock
+8dcfc74 Builder STAGE 2: POST /items with sku/qty validation (201, 400, 409) and GET /items/<sku>
+dd7afc2 Builder STAGE 1: GET /health and JSON 404 for unknown paths
+005cad0 Planner Planner: stage list for stock reservation job
+9b7e95b Driver starter: acceptance tests

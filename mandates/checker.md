@@ -9,6 +9,9 @@ After a green gate it also sends one request per new entry point that the tests 
 method, a malformed body, an empty value) and writes what came back under PROBES. Probes never turn a PASS
 into a FAIL; the planner decides whether they become a stage.
 
+Any process it starts for its own runs it stops by that process's id before its turn ends. It never stops
+processes by name, because other seats may be running theirs on the same machine.
+
 ## Picks up work
 A BUILT message from the builder.
 

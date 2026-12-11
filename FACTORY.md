@@ -55,9 +55,9 @@ A message mentions only the seat that must act next; a message that needs no act
   does not ask, so nobody has to approve during the run.
 - Headless (`headless/seats.py`, band-sdk 9.3.1): the same mandates passed as `custom_section`,
   OpencodeAdapter with `approval_mode="auto_accept"` and `question_mode="auto_reject"`.
-- Model per seat: one small open-weight coding model for every seat (default in
-  `headless/seats.toml`: Qwen3-Coder 30B-A3B through OpenRouter). The final choice follows the
-  small-model definition given at kick-off.
+- Model per seat: the same open-weight coding model for every seat (default in
+  `headless/seats.toml`: Qwen3-Coder through OpenRouter; Qwen3-Coder 30B-A3B as the cheaper
+  fallback). One model everywhere keeps the run about the factory's design, not a model mix.
 
 ## What we built before kick-off, and what we reused
 
@@ -69,10 +69,12 @@ part of the submitted service.
 
 ## Evidence so far
 
-Two rehearsal runs and a single-agent baseline on our own four-stage job: see
+Three rehearsal runs and a single-agent baseline on our own four-stage job: see
 `rehearsal/RESULTS.md`. Short version: the single agent matched the factory on stages and was
-much faster; the factory's checker probes found a gap the tests missed, and eight protocol
-defects found in the runs are fixed in the current mandates and tools.
+much faster; the factory's checker probes found a gap the tests missed in run 2. Run 3, with the
+v3 mandates, was the first to go from the job to DONE with nobody touching it: 22 seat turns,
+all visible stages and all eight held-out checks green, clean start ok. Nine defects found in the
+runs are fixed in the current mandates and tools.
 
 ## What breaks without the room
 
