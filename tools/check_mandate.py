@@ -13,11 +13,16 @@ identifier, path, number, quoted literal and repeated domain word in the job is 
 that must not appear in any mandate. A mandate that shares such a term with the job is
 a script for this job, not a factory.
 
+With --vocab it also scans every line for the identifier shapes an event checker uses
+(paths, snake_case identifiers, hyphenated ids) and reports any that appear in the given
+JSON list of forbidden terms, such as a challenge's published vocabulary file.
+
 Exit code: 0 when there are no findings, 1 otherwise. Standard library only.
 """
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from collections import Counter
@@ -78,6 +83,25 @@ def job_terms(text: str) -> set[str]:
     return terms
 
 
+# Identifier shapes, lowercased: a path starts a token, then snake_case, then hyphenated ids.
+VOCAB_SHAPES = (
+    ("endpoint", re.compile(r"(?<![a-z0-9_])/[a-z][a-z0-9_]*(?:[/-][a-z0-9_{}]+)*")),
+    ("identifier", re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")),
+    ("test id", re.compile(r"\b[a-z][a-z0-9]*(?:-[a-z0-9]+)+\b")),
+)
+
+
+def vocab_findings(name: str, text: str, vocab: set[str]) -> list[str]:
+    out = []
+    for no, line in enumerate(text.splitlines(), 1):
+        low = line.lower()
+        for kind, pat in VOCAB_SHAPES:
+            for term in pat.findall(low):
+                if term in vocab:
+                    out.append(f"{name}:{no}: forbidden {kind}: {term}")
+    return out
+
+
 def check_text(name: str, text: str, terms: set[str]) -> list[str]:
     findings: list[str] = []
     for heading in SECTIONS:
@@ -113,14 +137,19 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--job", type=Path, help="job message; its specific terms must not appear in mandates")
+    ap.add_argument("--vocab", type=Path, help="JSON list of forbidden identifiers (e.g. a challenge vocabulary)")
     args = ap.parse_args(argv)
+    vocab = {str(t).lower() for t in json.loads(args.vocab.read_text(encoding="utf-8"))} if args.vocab else set()
     terms = job_terms(args.job.read_text(encoding="utf-8")) if args.job else set()
     findings: list[str] = []
     for f in args.files:
-        findings += check_text(str(f), f.read_text(encoding="utf-8"), terms)
+        text = f.read_text(encoding="utf-8")
+        findings += check_text(str(f), text, terms)
+        if vocab:
+            findings += vocab_findings(str(f), text, vocab)
     for line in findings:
         print(line)
-    extra = f", {len(terms)} job terms" if args.job else ""
+    extra = (f", {len(terms)} job terms" if args.job else "") + (f", {len(vocab)} vocabulary terms" if vocab else "")
     print(f"checked {len(args.files)} files{extra}, {len(findings)} findings")
     return 1 if findings else 0
 

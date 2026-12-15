@@ -1,15 +1,20 @@
 # band-dark-factory
 
 A four-seat coding factory (planner, builder, checker, packager) for the Dark Factory Hackathon on
-BAND. The seats hand work to each other in one BAND room, prove every stage on a clean copy of the
-repository, and prove the service starts with no network. How it works: [FACTORY.md](FACTORY.md).
+BAND. The seats hand work to each other in one BAND room, build every stage in its own folder, review it
+against the whole specification on a clean copy, and prove it starts in a clean container before the next
+stage opens. How it works: [FACTORY.md](FACTORY.md).
+
+This repository is the factory. A judged run happens in a fresh result repository made from it
+(`tools/new_result_repo.py`), which is what gets submitted.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `mandates/` | one standing instruction per seat (generic: no task detail) |
-| `tools/check_mandate.py` | flags task detail in mandates; `--job` also checks overlap with the job text |
+| `mandates/` | one standing instruction per seat (generic: no task detail), each starting with `Harness:` and `Model:` |
+| `tools/check_mandate.py` | flags task detail in mandates; `--job` checks overlap with the job text, `--vocab` a published vocabulary list |
+| `tools/new_result_repo.py` | a fresh result repository with the mandates and FACTORY.md and no stage code |
 | `tools/stage_gate.py` | runs a stage's command on a fresh clone, with regression, and logs it |
 | `tools/clean_start.py` | clean checkout, no network, does the service come up |
 | `tools/export_room.py` | exports a BAND room's full record to `room-export/` |
@@ -21,19 +26,22 @@ repository, and prove the service starts with no network. How it works: [FACTORY
 
 ```bash
 python3 tools/check_mandate.py --job rehearsal/job.md mandates/*.md
+python3 tools/check_mandate.py --vocab <challenge>/vocabulary.json mandates/*.md
 python3 -m pytest -q tests          # needs pytest
 ```
 
 ## Run the factory in BAND Desktop
 
-1. Install BAND Desktop, sign in, and pass `band doctor`.
-2. Turn on the runtime you use in Settings > Integrations (OpenCode for open-weight models).
-3. Agents > New agent, four times: Planner, Builder, Checker, Packager. Instructions file =
-   the matching `mandates/*.md`; working directory = the service repository; a permission mode
-   that does not ask.
-4. Home > Assign work: paste the job, lead agent Planner. Record the room from this moment.
-5. When the run ends: room menu > Download > Full transcript into `room-export/`, or
-   `BAND_API_KEY=... python3 tools/export_room.py <room id>`.
+1. Install BAND Desktop, sign in, and pass `band doctor`. Have Python 3.12+, Git and a running Docker
+   daemon for the event's checks.
+2. `python3 tools/new_result_repo.py /absolute/path/result` for a fresh result repository.
+3. Agents > New agent, four times: Planner, Builder, Checker, Packager. Runtime and model as on each
+   mandate's first lines; Instructions file = the matching `mandates/*.md`; working directory = the
+   result repository; a permission mode that does not ask.
+4. One new room with all four seats; check each answers a direct `@handle` message. Start recording,
+   then send the Planner the task. Send nothing more until DONE.
+5. When the run ends: open the room in the BAND console, Download > Download full session, save it
+   unchanged as `room.json` in the result repository.
 
 ## Run the seats headless (SDK)
 

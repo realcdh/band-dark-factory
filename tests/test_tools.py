@@ -87,3 +87,31 @@ def test_clean_start_ok_and_fail(tmp_path):
     assert ok.returncode == 0 and ok.stdout.startswith("CLEAN-START ok"), ok.stdout
     bad = run(tool, "--port", "18766", "--start", f"{PY} crash.py", "--wait", "5", cwd=repo)
     assert bad.returncode == 1 and bad.stdout.startswith("CLEAN-START fail")
+
+
+def test_vocab_scan_flags_a_forbidden_identifier(tmp_path):
+    vocab = tmp_path / "vocab.json"
+    vocab.write_text('["/widgets", "widget_id", "widget-open"]')
+    bad = tmp_path / "bad.md"
+    bad.write_text("Harness: x\nModel: y\n## Owns\nReturns widget_id from /widgets.\n## Picks up work\n## Passes work on\n## Says no when\n")
+    r = run(str(ROOT / "tools/check_mandate.py"), "--vocab", str(vocab), str(bad))
+    assert r.returncode == 1
+    assert "forbidden identifier: widget_id" in r.stdout and "forbidden endpoint: /widgets" in r.stdout
+
+
+def test_mandates_name_harness_and_model():
+    import re
+    for m in (ROOT / "mandates").glob("*.md"):
+        text = m.read_text()
+        for field in ("Harness", "Model"):
+            assert re.search(rf"(?im)^{field}:\s*\S", text), (m.name, field)
+
+
+def test_new_result_repo_is_fresh_and_has_no_stage_code(tmp_path):
+    dest = tmp_path / "result"
+    r = run(str(ROOT / "tools/new_result_repo.py"), str(dest))
+    assert r.returncode == 0, r.stderr
+    assert (dest / "FACTORY.md").is_file() and len(list((dest / "mandates").glob("*.md"))) == 4
+    assert not any(p.name.startswith("stage-") for p in dest.iterdir())
+    again = run(str(ROOT / "tools/new_result_repo.py"), str(dest))
+    assert again.returncode == 2

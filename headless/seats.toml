@@ -1,6 +1,7 @@
 # One block per seat. Mandates are shared with BAND Desktop (Instructions file).
 # Model IDs below are placeholders until kick-off; `opencode models` lists the real ones.
-# Every seat runs the same open-weight coding model. Default: Qwen3-Coder (480B-A35B) on OpenRouter.
+# Open-weight option (the BAND Desktop default is Claude Code, see each mandate's first lines).
+# Every seat runs the same open-weight coding model: Qwen3-Coder (480B-A35B) on OpenRouter.
 # Cheaper fallback in the same family: qwen/qwen3-coder-30b-a3b-instruct.
 
 [seat.planner]
