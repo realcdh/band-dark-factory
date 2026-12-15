@@ -54,6 +54,7 @@ PROCESS_WORDS = set(
     thing those three through times under until using value values where which while within
     without would write written string strings service services return returns server request
     requests response responses error errors test tested testing local local-only unknown known
+    folder folders result results repository specification specifications requirement requirements
     """.split()
 )
 
@@ -76,7 +77,7 @@ def job_terms(text: str) -> set[str]:
             terms.add(q)
     for m in NUMBER.finditer(text):
         terms.add(m.group(0))
-    counts = Counter(w.lower() for w in WORD.findall(text))
+    counts = Counter(w.lower().strip("-") for w in WORD.findall(text))
     for w, n in counts.items():
         if n >= 3 and w not in PROCESS_WORDS:
             terms.add(w)
